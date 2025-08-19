@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дорожная карта проекта API Qlik Sense</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gantt-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        .gantt-chart {
+            min-width: 1000px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .gantt-chart th,
+        .gantt-chart td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .gantt-chart th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+
+        .gantt-bar {
+            height: 25px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .completed { background: linear-gradient(45deg, #27ae60, #2ecc71); }
+        .in-progress { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .planned { background: linear-gradient(45deg, #3498db, #2980b9); }
+
+        .timeline {
+            position: relative;
+            margin: 30px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #3498db, #2980b9);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 45%;
+            position: relative;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border: 15px solid transparent;
+            top: 20px;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content::before {
+            left: 100%;
+            border-left-color: white;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content::before {
+            right: 100%;
+            border-right-color: white;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            border: 4px solid white;
+            box-shadow: 0 0 0 4px #3498db;
+        }
+
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .kanban-column {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .kanban-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .completed-header { background: #27ae60; }
+        .in-progress-header { background: #f39c12; }
+        .planned-header { background: #3498db; }
+
+        .kanban-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .kanban-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-high { border-left-color: #e74c3c; }
+        .card-medium { border-left-color: #f39c12; }
+        .card-low { border-left-color: #2ecc71; }
+
+        .progress-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .progress-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .progress-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .milestones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .milestone-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .milestone-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3498db;
+        }
+
+        .risk-item {
+            background: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .risk-high { border-left-color: #e53e3e; background: #fff5f5; }
+        .risk-medium { border-left-color: #dd6b20; background: #fffaf0; }
+        .risk-low { border-left-color: #38a169; background: #f0fff4; }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+            
+            .timeline-item {
+                flex-direction: column !important;
+            }
+            
+            .timeline-content {
+                width: 100%;
+                margin-left: 40px;
+            }
+            
+            .timeline-dot {
+                left: 20px;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Дорожная карта проекта API Qlik Sense</h1>
+            <p>Комплексная дорожная карта разработки оптимизированной интеграции API Qlik Sense</p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div>Всего этапов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">1</div>
+                    <div>Месяцев длительность</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">85%</div>
+                    <div>Оптимизация памяти</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">2</div>
+                    <div>Интегрированных приложений</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('overview')">📊 Обзор</button>
+            <button class="tab-btn" onclick="showTab('gantt')">📅 Диаграмма Ганта</button>
+            <button class="tab-btn" onclick="showTab('timeline')">⏱️ Временная шкала</button>
+            <button class="tab-btn" onclick="showTab('kanban')">📋 Канбан</button>
+            <button class="tab-btn" onclick="showTab('progress')">📈 Прогресс</button>
+            <button class="tab-btn" onclick="showTab('risks')">⚠️ Риски</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <h2>🎯 Обзор проекта</h2>
+            <p style="margin-bottom: 30px; font-size: 1.1rem; line-height: 1.6;">
+                Разработка оптимизированного API для доступа к данным Qlik Sense с акцентом на эффективность памяти и улучшение производительности при интеграции нескольких приложений.
+            </p>
+            
+            <div class="milestones">
+                <div class="milestone-card">
+                    <div class="milestone-icon">✅</div>
+                    <h3>Этап 1: Первоначальный доступ к данным</h3>
+                    <p>Успешно получены первоначальные данные из приложения Qlik всего за один день, доказав осуществимость концепции.</p>
+                    <small>Статус: Завершено (середина июня 2025)</small>
+                </div>
+                
+                <div class="milestone-card">
+                    <div class="milestone-icon">✅</div>
+                    <h3>Этап 2: Исследование оптимизации</h3>
+                    <p>Успешно реализована интеграция приложения Stock (P007) с 4 измерениями и 4 показателями. Изучены различные методы доступа к данным и значительно сокращено использование памяти.</p>
+                    <small>Статус: Завершено (середина июля - август 2025)</small>
+                </div>
+                
+                <div class="milestone-card">
+                    <div class="milestone-icon">🔄</div>
+                    <h3>Этап 3: Продвинутая оптимизация</h3>
+                    <p>Тестирование различных методов оптимизации для дальнейшего сокращения использования памяти 10-20ГБ и улучшения производительности.</p>
+                    <small>Статус: В процессе (эта неделя - август 2025)</small>
+                </div>
+                
+                <div class="milestone-card">
+                    <div class="milestone-icon">📅</div>
+                    <h3>Этап 4: Интеграция FactSales</h3>
+                    <p>Начать интеграцию приложения FactSales (P006) для расширения возможностей доступа к данным, с последующим улучшением API и финальным развертыванием.</p>
+                    <small>Статус: Начало на следующей неделе (завершение к середине сентября 2025)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gantt Chart Tab -->
+        <div class="tab-content" id="gantt">
+            <h2>📅 Диаграмма Ганта - Временная шкала проекта</h2>
+            <div class="gantt-container">
+                <table class="gantt-chart">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Этап</th>
+                            <th style="width: 15%;">Длительность</th>
+                            <th style="width: 60%;">Временная шкала (июнь - сен 2025)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Первоначальный доступ к данным</strong><br><small>Реализация доказательства концепции</small></td>
+                            <td>1 день</td>
+                            <td>
+                                <div class="gantt-bar completed" style="width: 5%; margin-left: 0%;">
+                                    Сер. июня
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Исследование оптимизации</strong><br><small>Интеграция приложения Stock (P007)</small></td>
+                            <td>2-3 недели</td>
+                            <td>
+                                <div class="gantt-bar completed" style="width: 20%; margin-left: 15%;">
+                                    Сер. июля - август
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Продвинутая оптимизация</strong><br><small>Настройка памяти и производительности</small></td>
+                            <td>1 неделя</td>
+                            <td>
+                                <div class="gantt-bar in-progress" style="width: 8%; margin-left: 50%;">
+                                    19 авг
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Интеграция FactSales</strong><br><small>Реализация приложения P006</small></td>
+                            <td>2 недели</td>
+                            <td>
+                                <div class="gantt-bar planned" style="width: 15%; margin-left: 58%;">
+                                    Кон. авг
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Улучшение API</strong><br><small>Конечные точки и параметры запросов</small></td>
+                            <td>2 недели</td>
+                            <td>
+                                <div class="gantt-bar planned" style="width: 15%; margin-left: 73%;">
+                                    Нач. сен
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Тестирование и развертывание</strong><br><small>Финальное тестирование и продакшн развертывание</small></td>
+                            <td>1-2 недели</td>
+                            <td>
+                                <div class="gantt-bar planned" style="width: 12%; margin-left: 88%;">
+                                    Сер. сен
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Timeline Tab -->
+        <div class="tab-content" id="timeline">
+            <h2>⏱️ Временная шкала проекта</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>🚀 Первоначальный доступ к данным (середина июня 2025)</h3>
+                        <p><strong>Статус:</strong> ✅ Завершено</p>
+                        <p>Успешно получены первоначальные данные из приложения Qlik всего за один день, доказав жизнеспособность концепции и заложив основу для дальнейшей разработки.</p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Быстрая реализация доказательства концепции</li>
+                            <li>Базовое извлечение данных работает</li>
+                            <li>Создана основная архитектура</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>📊 Оптимизация приложения Stock (середина июля - август 2025)</h3>
+                        <p><strong>Статус:</strong> ✅ Завершено</p>
+                        <p>Успешно интегрировано приложение Stock (P007) с оптимизированным доступом к данным. Изучены множественные методы доступа к данным в течение 2-3 недель и достигнуто значительное сокращение использования памяти при сохранении функциональности.</p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Реализованы 4 измерения и 4 показателя</li>
+                            <li>Использование памяти сокращено до 10-20ГБ (значительное улучшение)</li>
+                            <li>Исследованы и протестированы множественные методы оптимизации</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>⚡ Продвинутая оптимизация (эта неделя - 19 августа 2025)</h3>
+                        <p><strong>Статус:</strong> 🔄 В процессе</p>
+                        <p>Тестирование различных методов оптимизации для дальнейшего сокращения использования памяти и улучшения времени отклика. Фокус на эффективности запросов и стратегиях кэширования данных.</p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Тестирование оптимизации памяти в процессе</li>
+                            <li>Улучшение времени отклика</li>
+                            <li>Реализация стратегии кэширования</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>💼 Интеграция FactSales (конец августа 2025)</h3>
+                        <p><strong>Статус:</strong> 📅 Начало на следующей неделе</p>
+                        <p>Начать интеграцию приложения FactSales (P006) для расширения возможностей доступа к данным. Применить уроки оптимизации, извлеченные из приложения Stock.</p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Анализ приложения FactSales (P006)</li>
+                            <li>Картирование структуры данных</li>
+                            <li>Реализация оптимизированной интеграции</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>🛠️ Улучшение API (начало сентября 2025)</h3>
+                        <p><strong>Статус:</strong> 📅 Запланировано</p>
+                        <p>Добавить комплексные опции конечных точек и параметры запросов для обеспечения гибкого доступа к данным. Реализовать возможности фильтрации и агрегации.</p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Проектирование и реализация конечных точек</li>
+                            <li>Система параметров запросов</li>
+                            <li>Функции фильтрации и агрегации</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>🚀 Тестирование и запуск (середина сентября 2025)</h3>
+                        <p><strong>Статус:</strong> 📅 Запланировано</p>
+                        <p>Комплексное тестирование всех функций и оптимизация производительности. Подготовка к продакшн развертыванию с мониторингом и документацией.</p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Нагрузочное тестирование и валидация производительности</li>
+                            <li>Завершение документации</li>
+                            <li>Продакшн развертывание</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban Tab -->
+        <div class="tab-content" id="kanban">
+            <h2>📋 Kanban Board</h2>
+            <div class="kanban-board">
+                <div class="kanban-column">
+                    <div class="kanban-header completed-header">✅ Completed</div>
+                    
+                    <div class="kanban-card card-high">
+                        <h4>Initial Data Access</h4>
+                        <p>Rapid proof of concept - got data in just 1 day</p>
+                        <small>📅 Mid-June 2025 | 🔴 High Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-high">
+                        <h4>Stock App (P007) Integration</h4>
+                        <p>4 dimensions & 4 measures with memory optimization</p>
+                        <small>📅 Mid-July to August | 🔴 High Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-medium">
+                        <h4>Data Access Method Study</h4>
+                        <p>Research and testing of various optimization approaches</p>
+                        <small>📅 July-August | 🟡 Medium Priority</small>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <div class="kanban-header in-progress-header">🔄 In Progress</div>
+                    
+                    <div class="kanban-card card-high">
+                        <h4>Advanced Memory Optimization</h4>
+                        <p>Testing methods to reduce 10-20GB memory usage</p>
+                        <small>📅 This Week (Aug 19) | 🔴 High Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-medium">
+                        <h4>Performance Testing</h4>
+                        <p>Response time optimization and bottleneck analysis</p>
+                        <small>📅 This Week (Aug 19) | 🟡 Medium Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-low">
+                        <h4>Documentation Update</h4>
+                        <p>Document optimization findings and best practices</p>
+                        <small>📅 Ongoing | 🟢 Low Priority</small>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <div class="kanban-header planned-header">📅 Planned</div>
+                    
+                    <div class="kanban-card card-high">
+                        <h4>FactSales App (P006) Integration</h4>
+                        <p>Implement additional data source with optimization</p>
+                        <small>📅 Late August 2025 | 🔴 High Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-high">
+                        <h4>API Endpoints Development</h4>
+                        <p>Create flexible endpoint options for data access</p>
+                        <small>📅 Early September 2025 | 🔴 High Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-medium">
+                        <h4>Query Parameters System</h4>
+                        <p>Implement filtering and query customization</p>
+                        <small>📅 Early September 2025 | 🟡 Medium Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-medium">
+                        <h4>Load Testing</h4>
+                        <p>Comprehensive performance and stress testing</p>
+                        <small>📅 Mid-September 2025 | 🟡 Medium Priority</small>
+                    </div>
+                    
+                    <div class="kanban-card card-low">
+                        <h4>Production Deployment</h4>
+                        <p>Deploy to production with monitoring setup</p>
+                        <small>📅 Mid-September 2025 | 🟢 Low Priority</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tab -->
+        <div class="tab-content" id="progress">
+            <h2>📈 Project Progress</h2>
+            
+            <div class="progress-section">
+                <div class="progress-card">
+                    <div class="progress-circle" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                        100%
+                    </div>
+                    <h3>Initial Data Access</h3>
+                    <p>Rapid 1-day implementation completed in mid-June</p>
+                </div>
+                
+                <div class="progress-card">
+                    <div class="progress-circle" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                        100%
+                    </div>
+                    <h3>Stock App Integration</h3>
+                    <p>P007 successfully integrated with optimization (July-Aug)</p>
+                </div>
+                
+                <div class="progress-card">
+                    <div class="progress-circle" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                        75%
+                    </div>
+                    <h3>Memory Optimization</h3>
+                    <p>Currently testing advanced optimization methods</p>
+                </div>
+                
+                <div class="progress-card">
+                    <div class="progress-circle" style="background: linear-gradient(135deg, #95a5a6, #7f8c8d);">
+                        0%
+                    </div>
+                    <h3>FactSales Integration</h3>
+                    <p>P006 integration starting next week (late August)</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h3>📊 Key Metrics</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">10-20GB</div>
+                        <div>Current Memory Usage</div>
+                        <small style="color: #f39c12;">⚠️ Still optimizing</small>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">4+4</div>
+                        <div>Dimensions + Measures</div>
+                        <small style="color: #27ae60;">✅ Implemented</small>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">2</div>
+                        <div>Apps Integrated</div>
+                        <small style="color: #3498db;">📊 P007 + P006 planned</small>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">1</div>
+                        <div>Month Remaining</div>
+                        <small style="color: #9b59b6;">🚀 On Track</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risks Tab -->
+        <div class="tab-content" id="risks">
+            <h2>⚠️ Risk Management</h2>
+            
+            <div style="margin-bottom: 30px;">
+                <h3>🔴 High Priority Risks</h3>
+                <div class="risk-item risk-high">
+                    <h4>Memory Usage Still High (10-20GB)</h4>
+                    <p><strong>Impact:</strong> May cause server performance issues in production</p>
+                    <p><strong>Mitigation:</strong> Continue testing optimization methods, consider data pagination and caching strategies</p>
+                    <p><strong>Timeline Impact:</strong> Could extend optimization phase by 1 week</p>
+                </div>
+                
+                <div class="risk-item risk-high">
+                    <h4>FactSales App Complexity Unknown</h4>
+                    <p><strong>Impact:</strong> P006 integration may be more complex than Stock app</p>
+                    <p><strong>Mitigation:</strong> Analyze P006 structure before starting integration, allocate buffer time</p>
+                    <p><strong>Timeline Impact:</strong> Potential 1-week delay in API enhancement phase</p>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <h3>🟡 Medium Priority Risks</h3>
+                <div class="risk-item risk-medium">
+                    <h4>API Performance Under Load</h4>
+                    <p><strong>Impact:</strong> Response times may degrade with multiple concurrent requests</p>
+                    <p><strong>Mitigation:</strong> Implement comprehensive load testing and optimization</p>
+                    <p><strong>Timeline Impact:</strong> May require additional testing time</p>
+                </div>
+                
+                <div class="risk-item risk-medium">
+                    <h4>Query Parameter Complexity</h4>
+                    <p><strong>Impact:</strong> Complex filtering requirements may be challenging to implement</p>
+                    <p><strong>Mitigation:</strong> Start with basic parameters and iterate based on requirements</p>
+                    <p><strong>Timeline Impact:</strong> Feature scope may need adjustment</p>
+                </div>
+            </div>
+            
+            <div>
+                <h3>🟢 Low Priority Risks</h3>
+                <div class="risk-item risk-low">
+                    <h4>Documentation Completeness</h4>
+                    <p><strong>Impact:</strong> Incomplete documentation may affect adoption</p>
+                    <p><strong>Mitigation:</strong> Document incrementally throughout development</p>
+                    <p><strong>Timeline Impact:</strong> Minimal - can be completed post-launch</p>
+                </div>
+                
+                <div class="risk-item risk-low">
+                    <h4>Production Environment Differences</h4>
+                    <p><strong>Impact:</strong> Development optimizations may not translate to production</p>
+                    <p><strong>Mitigation:</strong> Test in production-like environment before deployment</p>
+                    <p><strong>Timeline Impact:</strong> May require 2-3 days for environment-specific tuning</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Add some interactive hover effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.kanban-card, .milestone-card, .progress-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
